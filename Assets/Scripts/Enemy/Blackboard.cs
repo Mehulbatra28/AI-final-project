@@ -50,6 +50,13 @@ public class Blackboard : MonoBehaviour
     public bool wasChasingPlayer = false;
 
 
+    public int bullets = 1;
+    public int maxBullets = 1;
+    public float refillDuration = 3f;
+    public Transform refillPoint;
+    public bool isScavenging = false;
+    public Vector3 scavengeReturnPosition;
+
     private void OnDestroy()
     {
         isAlarmActive = false;

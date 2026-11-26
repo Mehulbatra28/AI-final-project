@@ -22,6 +22,7 @@ public class EnemyBt : MonoBehaviour
     }
     private void BuildTree()
     {
+        ScavengeNode scavengeNode = new ScavengeNode(blackboard);
         ShootNode shootNode = new ShootNode(blackboard);
         ChaseNode chaseNode = new ChaseNode(blackboard);
         AlarmNode alarmNode = new AlarmNode(blackboard);
@@ -31,6 +32,7 @@ public class EnemyBt : MonoBehaviour
 
         rootNode = new Selector(new List<Node>
         {
+            scavengeNode,
             shootNode,
             chaseNode,
             alarmNode,

@@ -13,6 +13,11 @@ public class ShootNode : Node
 
     public override NodeState Evaluate()
     {
+        if(blackboard.bullets<=0)
+        {
+            blackboard.shootTimer = 0f;
+            return NodeState.FAILURE;
+        }
         if (blackboard.player == null)
         {
             return NodeState.FAILURE;
@@ -55,6 +60,11 @@ public class ShootNode : Node
         }
         UpdateAnimation(4f);
         blackboard.shootTimer += Time.deltaTime;
+        if(blackboard.shootTimer>=blackboard.shootDelay)
+        {
+            blackboard.shootTimer = 0f;
+            blackboard.bullets--;
+        }
         if (!hasTriggeredLose && blackboard.shootTimer >= blackboard.shootDelay)
         {
             hasTriggeredLose = true;
