@@ -11,6 +11,7 @@ public class GameUIManager : MonoBehaviour
     public void Awake()
     {
         instance = this;
+        AIEvaluator.EnsureInstance();
     }
     public void RocksCount(int count)
     {
@@ -26,7 +27,7 @@ public class GameUIManager : MonoBehaviour
     }
         public void ShowWinScreen()
         {
-
+        AIEvaluator.EnsureInstance().GenerateReport("WIN");
         
                Panel.SetActive(true);
             WinText.SetText("YOU WIN");
@@ -37,7 +38,8 @@ public class GameUIManager : MonoBehaviour
 
     public void ShowLosescreen() 
         {
-            Panel.SetActive(true);
+        AIEvaluator.EnsureInstance().GenerateReport("LOSE");
+        Panel.SetActive(true);
             WinText.SetText("YOU LOSE");
             Debug.Log("you lose");
              Time.timeScale = 0f;

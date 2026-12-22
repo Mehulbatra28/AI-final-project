@@ -1,47 +1,20 @@
 using UnityEngine;
-
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
 #endif
-
-/// <summary>
-/// Handles 3D player movement (forward, backward, left, right) and updates
-/// walking and idle animations via Unity's Animator component.
-/// Works with both the New Input System and the Legacy Input Manager.
-/// </summary>
-[RequireComponent(typeof(CharacterController))]
 public class PlayerMoveMent : MonoBehaviour
 {
-    [Header("Movement Settings")]
-    [Tooltip("Movement speed in meters per second.")]
-    [SerializeField] private float moveSpeed = 4f;
+   public float moveSpeed = 4f;
+   public float rotationSpeed = 12f;
+   public float gravity = -9.81f;
+   public bool useCameraDirection = true;
+   public  Transform cameraTransform;
+   public  Animator animator; 
+   public string isWalkingParameter = "isWalking";
+    public string speedParameter = "Speed";
 
-    [Tooltip("How fast the character rotates to face the moving direction.")]
-    [SerializeField] private float rotationSpeed = 12f;
-
-    [Tooltip("Gravity acceleration applied when in air.")]
-    [SerializeField] private float gravity = -9.81f;
-
-    [Header("Camera Relative Settings")]
-    [Tooltip("If enabled, W/S/A/D moves relative to the camera view direction.")]
-    [SerializeField] private bool useCameraDirection = true;
-
-    [Tooltip("Reference to the main camera transform. Automatically assigned to Camera.main if left empty.")]
-    [SerializeField] private Transform cameraTransform;
-
-    [Header("Animation Settings")]
-    [Tooltip("Reference to the Animator. Automatically found on this object or its children if left empty.")]
-    [SerializeField] private Animator animator;
-
-    [Tooltip("Name of the boolean parameter in the Animator Controller for walking (true = walking, false = idle).")]
-    [SerializeField] private string isWalkingParameter = "isWalking";
-
-    [Tooltip("Name of the float parameter in the Animator Controller for movement speed (0 = idle, 1 = full speed).")]
-    [SerializeField] private string speedParameter = "Speed";
-
-    private CharacterController characterController;
-    private float verticalVelocity;
+    public CharacterController characterController;
+    public float verticalVelocity;
 
     // Animator parameter hashes
     private int isWalkingHash;
@@ -62,7 +35,7 @@ public class PlayerMoveMent : MonoBehaviour
     {
         characterController = GetComponent<CharacterController>();
 
-        // Auto-detect Animator on this GameObject or child models
+        
         if (animator == null)
         {
             animator = GetComponent<Animator>();
@@ -72,7 +45,7 @@ public class PlayerMoveMent : MonoBehaviour
             }
         }
 
-        // Auto-assign camera if needed
+      
         if (cameraTransform == null && Camera.main != null)
         {
             cameraTransform = Camera.main.transform;
@@ -83,13 +56,6 @@ public class PlayerMoveMent : MonoBehaviour
 
     private void Start()
     {
-        // Re-check camera in Start if not available during Awake
-        if (cameraTransform == null && Camera.main != null)
-        {
-            cameraTransform = Camera.main.transform;
-        }
-
-        // Re-cache parameters in case AnimatorController was assigned dynamically
         CacheAnimatorParameters();
         currentRocks = maxRocks;
         GameUIManager.instance.RocksCount(currentRocks);
@@ -109,14 +75,10 @@ public class PlayerMoveMent : MonoBehaviour
     private void HandleThrowInput()
     {
         bool throwPressed = false;
-#if ENABLE_INPUT_SYSTEM
-        if (Keyboard.current != null)
-        {
             throwPressed = Keyboard.current.eKey.wasPressedThisFrame;
-        }
-#else
+        
+
         throwPressed=Input.GetKeyDown(KeyCode.E);
-#endif
 
         if (throwPressed)
         {
@@ -136,6 +98,7 @@ public class PlayerMoveMent : MonoBehaviour
     }
     private void ThrowRock()
     {
+
         Vector3 throwDirection = cameraTransform!=null?cameraTransform.forward:transform.forward;
         Vector3 spawnPosition = transform.position + Vector3.up * 1.3f + throwDirection * 0.5f;
         GameObject rock;
@@ -149,22 +112,21 @@ public class PlayerMoveMent : MonoBehaviour
             rock.name = "ThrownRock";
             rock.transform.position = spawnPosition;
         }
+
         Rigidbody rb = rock.GetComponent<Rigidbody>();
         Collider rockCollider = rock.GetComponent<Collider>();
 
         rb.AddForce(throwDirection * throwForce, ForceMode.VelocityChange);
+       
         Destroy(rock,rockLifeTime);
     }
-    /// <summary>
-    /// Reads movement input from keyboard (WASD / Arrows) and Gamepad.
-    /// Supports New Input System and Legacy Input Manager.
-    /// </summary>
+    
     private Vector2 GetMovementInput()
     {
         Vector2 input = Vector2.zero;
 
-#if ENABLE_INPUT_SYSTEM
-        // New Input System
+
+       
         if (Keyboard.current != null)
         {
             if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed) input.y += 1f;
@@ -181,21 +143,10 @@ public class PlayerMoveMent : MonoBehaviour
                 input = stick;
             }
         }
-#elif ENABLE_LEGACY_INPUT_MANAGER
-        // Legacy Input Manager fallback
-        input.x = Input.GetAxisRaw("Horizontal");
-        input.y = Input.GetAxisRaw("Vertical");
-#else
-        input.x = Input.GetAxisRaw("Horizontal");
-        input.y = Input.GetAxisRaw("Vertical");
-#endif
-
         return Vector2.ClampMagnitude(input, 1f);
     }
 
-    /// <summary>
-    /// Calculates horizontal movement direction in world or camera-relative space.
-    /// </summary>
+ 
     private Vector3 CalculateMoveDirection(Vector2 input)
     {
         if (input.sqrMagnitude < 0.001f)
@@ -208,7 +159,7 @@ public class PlayerMoveMent : MonoBehaviour
             Vector3 camForward = cameraTransform.forward;
             Vector3 camRight = cameraTransform.right;
 
-            // Project onto the horizontal plane (ignore vertical tilt)
+          
             camForward.y = 0f;
             camRight.y = 0f;
             camForward.Normalize();
@@ -217,13 +168,11 @@ public class PlayerMoveMent : MonoBehaviour
             return (camRight * input.x + camForward * input.y).normalized;
         }
 
-        // Direct world space: X = left/right (A/D), Z = forward/backward (W/S)
+        
         return new Vector3(input.x, 0f, input.y).normalized;
     }
 
-    /// <summary>
-    /// Moves the character horizontally using CharacterController.
-    /// </summary>
+   
     private void ApplyMovement(Vector3 moveDirection)
     {
         Vector3 velocity = moveDirection * moveSpeed;
@@ -232,9 +181,7 @@ public class PlayerMoveMent : MonoBehaviour
         characterController.Move(velocity * Time.deltaTime);
     }
 
-    /// <summary>
-    /// Smoothly rotates the character to face the direction of movement.
-    /// </summary>
+   
     private void ApplyRotation(Vector3 moveDirection)
     {
         if (moveDirection.sqrMagnitude > 0.001f)
@@ -244,14 +191,12 @@ public class PlayerMoveMent : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Handles downward gravity acceleration and grounded states.
-    /// </summary>
+    
     private void ApplyGravity()
     {
         if (characterController.isGrounded)
         {
-            // Small downward velocity to keep grounded against uneven slopes
+            
             if (verticalVelocity < 0f)
             {
                 verticalVelocity = -2f;
@@ -263,9 +208,6 @@ public class PlayerMoveMent : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Updates walking and idle states in the Animator.
-    /// </summary>
     private void UpdateAnimations(float inputMagnitude)
     {
         if (animator == null) return;
@@ -283,9 +225,7 @@ public class PlayerMoveMent : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Caches animator parameter hashes and checks which parameters exist on the controller.
-    /// </summary>
+   
     private void CacheAnimatorParameters()
     {
         if (animator == null || animator.runtimeAnimatorController == null) return;

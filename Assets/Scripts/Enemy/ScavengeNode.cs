@@ -19,7 +19,7 @@ public class ScavengeNode : Node
     {
         this.blackboard = blackboard;
     }
-    public override NodeState Evaluate()
+    protected override NodeState OnEvaluate()
     {
         if (blackboard.bullets > 0 && !blackboard.isScavenging)
         {
@@ -29,6 +29,7 @@ public class ScavengeNode : Node
         if (!blackboard.isScavenging)
         {
             blackboard.isScavenging = true;
+         
             blackboard.scavengeReturnPosition = blackboard.transform.position;
             currentState = ScavengeState.GoingToRefill;
             refillTimer = 0f;
@@ -82,6 +83,7 @@ public class ScavengeNode : Node
         if (refillTimer >= blackboard.refillDuration)
         {
             blackboard.bullets = blackboard.maxBullets;
+       
             refillTimer = 0f;
             currentState = ScavengeState.Returning;
         }

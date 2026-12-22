@@ -11,7 +11,7 @@ public class ShootNode : Node
         this.blackboard = blackboard;
     }
 
-    public override NodeState Evaluate()
+    protected override NodeState OnEvaluate()
     {
         if(blackboard.bullets<=0)
         {
@@ -64,6 +64,10 @@ public class ShootNode : Node
         {
             blackboard.shootTimer = 0f;
             blackboard.bullets--;
+            if(AIEvaluator.instance!=null)
+            {
+                AIEvaluator.instance.RecordShotFired(blackboard);
+            }
         }
         if (!hasTriggeredLose && blackboard.shootTimer >= blackboard.shootDelay)
         {

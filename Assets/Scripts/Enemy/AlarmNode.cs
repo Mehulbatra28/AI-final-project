@@ -9,7 +9,7 @@ public class AlarmNode : Node
     {
         this.blackboard = blackboard;
     }
-    public override NodeState Evaluate()
+    protected override NodeState OnEvaluate()
     {
         if (!blackboard.isRaisingAlarm)
         {

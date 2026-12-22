@@ -2,8 +2,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using System.Collections.Generic;
 using UnityEngine.Rendering;
-using UnityPipeline.Microsoft.CodeAnalysis.CSharp.Syntax;
-using Unity.AppUI.Editor;
+
 
 public class Blackboard : MonoBehaviour
 {
@@ -98,6 +97,9 @@ public class Blackboard : MonoBehaviour
         isDistracted = true;
         hasReachedDistraction = false;
         InvestigateTimer = 0f;
+        AIEvaluator.instance?.RecordDistractionTriggered(this);
+      
+      
     }
 
     public void RaiseAlarm()
@@ -106,6 +108,7 @@ public class Blackboard : MonoBehaviour
         isAlarmActive = true;
         isRaisingAlarm = true;
         alarmCallTimer = 0f;
+        AIEvaluator.instance?.RecordAlarmRaised(this);
     }
 
     public void SpawnReinforcements()
@@ -125,6 +128,36 @@ public class Blackboard : MonoBehaviour
             newBb.isWaiting = false;
             newBb.waitTimer = 0f;
             newBb.TriggerDistraction(player.position);
+            AIEvaluator.instance?.RecordReinforcementSpawned(this);
         }
+    }
+
+    public bool CanSeePlayer()
+    {
+        if (player == null) return false;
+        Vector3 guardEye = transform.position + Vector3.up * 1.6f;
+        Vector3 playerTarget = player.position + Vector3.up * 1.0f;
+        Vector3 dirToPlayer = playerTarget - guardEye;
+        float distance = dirToPlayer.magnitude;
+
+        if (distance > viewDistance)
+            return false;
+        if (Vector3.Angle(transform.forward, dirToPlayer.normalized) > viewangle / 2f)
+            return false;
+        if (Physics.Raycast(guardEye, dirToPlayer.normalized, out RaycastHit hit, distance, obstacleMask))
+        {
+            if (hit.transform != player && !hit.transform.CompareTag("Player"))
+                return false;
+        }
+        return true;
+    }
+    public float DistanceToPlayer()
+    {
+        return player==null?float.MaxValue:Vector3.Distance(transform.position, player.position);
+    }
+    public void UpdateAnimation(float speed)
+    {
+        if(animator!=null&&!string.IsNullOrEmpty(speedFloatParam))
+            animator.SetFloat(speedFloatParam, speed);
     }
 }
